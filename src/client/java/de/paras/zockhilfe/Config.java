@@ -118,7 +118,7 @@ public class Config {
 	public KillProfile kill = new KillProfile();
 
 	// ---------- Items am Boden ----------
-	public boolean groundEnabled = false;
+	public boolean groundEnabled = true;
 	public float groundScale = 1.0f;
 	/** 0 Vanilla, 1 3D zur Kamera, 2 3D stehend, 3 flach drehend, 4 flach zur Kamera, 5 flach stehend */
 	public int groundMode = 0;

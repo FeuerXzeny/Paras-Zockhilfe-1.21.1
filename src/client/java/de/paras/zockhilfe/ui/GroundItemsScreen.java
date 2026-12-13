@@ -60,7 +60,7 @@ public class GroundItemsScreen extends BaseScreen {
 		Config c = Config.get();
 		list = new ControlList(this.font);
 		list.add(ControlList.header("Größe am Boden"))
-			.add(ControlList.toggle("Eigene Größen aktiv", () -> c.groundEnabled, v -> c.groundEnabled = v))
+			.add(ControlList.toggle("Boden-Anpassung aktiv", () -> c.groundEnabled, v -> c.groundEnabled = v))
 			.add(ControlList.cycle("Darstellung", new String[]{"3D drehend (normal)", "3D zur Kamera", "3D stehend", "Flach drehend", "Flach zur Kamera", "Flach stehend"}, () -> c.groundMode, v -> c.groundMode = v))
 			.add(ControlList.toggle("Auf und ab schweben", () -> c.groundBob, v -> c.groundBob = v))
 			.add(ControlList.slider("Drehtempo", 0.2, 3.0, 0.1, () -> c.groundSpin, v -> c.groundSpin = (float) v, v -> String.format("%.1fx", v)))
@@ -129,6 +129,7 @@ public class GroundItemsScreen extends BaseScreen {
 
 		int top = py + 46 + listH + 8;
 		Ui.text(g, font, "VORSCHAU", rx, top, Theme.accent());
+		if (!c.groundEnabled) Ui.text(g, font, "AUS - oben einschalten!", rx + 70, top, Theme.RED);
 		int bh = Math.max(40, ph - (top - py) - 36);
 		int by = top + 12;
 		Ui.framed(g, rx, by, rw, bh, 0xFF0C1018, Theme.accentA(120));

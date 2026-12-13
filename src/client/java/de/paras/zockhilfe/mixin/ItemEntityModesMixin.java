@@ -4,9 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import de.paras.zockhilfe.Config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
+import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /** Eigene Darstellungsarten fuer Items am Boden (3D/flach, zur Kamera, stehend, Schweben, Drehtempo). */
@@ -35,13 +35,11 @@ public class ItemEntityModesMixin {
 		return (float) Math.sin(v);
 	}
 
-	/** Flach (2D): das Item wird in seiner Tiefe fast auf null gedrueckt. Die Pose wird danach vom Spiel wieder zurueckgesetzt. */
-	@ModifyArg(method = "/.*/", at = @At(value = "INVOKE",
-			target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"),
-			index = 0, require = 0)
-	private PoseStack paras$flat(PoseStack ps) {
+	/** Flach (2D): direkt nach der Dreh-Rotation wird das Item in seiner Tiefe fast auf null gedrueckt. */
+	@Redirect(method = "submit", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionf;)V"), require = 0)
+	private void paras$rotate(PoseStack self, Quaternionf q) {
+		self.mulPose(q);
 		Config c = Config.get();
-		if (c.groundEnabled && c.groundMode >= 3 && ps != null) ps.scale(1f, 1f, 0.03f);
-		return ps;
+		if (c.groundEnabled && c.groundMode >= 3) self.scale(1f, 1f, 0.03f);
 	}
 }
