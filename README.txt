@@ -1,4 +1,4 @@
-PARAS ZOCKHILFE  -  Fabric Mod fuer Minecraft 26.2
+PARAS ZOCKHILFE  -  Fabric Mod fuer Minecraft 1.21.11
 =====================================================
 
 So wird aus dem ZIP eine JAR (einmalig, ca. 5 Minuten):
@@ -11,7 +11,7 @@ So wird aus dem ZIP eine JAR (einmalig, ca. 5 Minuten):
    (Beim ersten Mal wird Minecraft + Fabric heruntergeladen. Internet noetig.)
 4. Fertige Mod: build/libs/paras-zockhilfe-1.0.0.jar
    (NICHT die Datei mit "-sources" im Namen.)
-5. JAR in den mods-Ordner legen. Du brauchst Fabric Loader + Fabric API fuer 26.2.
+5. JAR in den mods-Ordner legen. Du brauchst Fabric Loader + Fabric API fuer 1.21.11.
 
 Bedienung:
 - Taste M oeffnet das Menue (im Spiel, ohne anderes Fenster offen).
@@ -20,3 +20,6 @@ Bedienung:
 - Drop Guard: Items anklicken = gesperrt. ALT halten = bewusst droppen.
 
 Config: config/paras_zockhilfe.json
+
+Boden-Items (Ersatz fuer FancyLoot): Menue > Boden-Items. Darstellung (3D/flach, zur Kamera, stehend),
+Schweben, Drehtempo und Groesse - ganz ohne fremde Mod.

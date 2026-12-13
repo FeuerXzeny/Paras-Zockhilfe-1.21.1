@@ -7,13 +7,13 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.joml.Quaternionf;
 
-/** Zeichnet Cosmetics (aus Blöcken) auf den Kopf des eigenen Spielers, über dem Helm. */
-public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-	private static final int FULL_BRIGHT = 15728880;
+import java.util.List;
 
+/** Zeichnet Cosmetics (eigene Formen) auf den Kopf des eigenen Spielers, über dem Helm. */
+public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public CosmeticLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 		super(parent);
 	}
@@ -27,16 +27,11 @@ public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		double dx = state.x - mc.player.getX(), dy = state.y - mc.player.getY(), dz = state.z - mc.player.getZ();
 		if (dx * dx + dy * dy + dz * dz > 0.6) return;
 
-		float baseUp = Cosmetics.baseUp(c);
+		final float baseUp = Cosmetics.baseUp(c);
+		final List<Cosmetics.Shape> shapes = Cosmetics.shapes(c);
 		matrices.pushPose();
 		matrices.mulPose(new Quaternionf().rotationZYX(0f, yRot * 0.017453292f, xRot * 0.017453292f));
-		for (Cosmetics.Box b : Cosmetics.boxes(c)) {
-			matrices.pushPose();
-			matrices.translate(b.x(), -0.5f - baseUp - (b.u() + b.h()), b.z());
-			matrices.scale(b.w(), b.h(), b.d());
-			queue.order(0).submitBlock(matrices, b.block().defaultBlockState(), b.bright() ? FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, 0);
-			matrices.popPose();
-		}
+		queue.order(0).submitCustomGeometry(matrices, RenderTypes.debugFilledBox(), (pose, vc) -> Cosmetics.emit(pose, vc, shapes, baseUp));
 		matrices.popPose();
 	}
 }

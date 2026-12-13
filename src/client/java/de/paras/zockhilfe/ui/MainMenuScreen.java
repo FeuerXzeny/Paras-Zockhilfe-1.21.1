@@ -1,7 +1,6 @@
 package de.paras.zockhilfe.ui;
 
 import de.paras.zockhilfe.Config;
-import de.paras.zockhilfe.ExternalMods;
 import de.paras.zockhilfe.ParasClient;
 import de.paras.zockhilfe.Theme;
 import net.minecraft.client.gui.GuiGraphics;
@@ -54,10 +53,6 @@ public class MainMenuScreen extends BaseScreen {
 				() -> c.totemEnabled, v -> c.totemEnabled = v, p -> new TotemScreen(this)));
 		cards.add(new Card("Boden-Items", "Größe am Boden", new ItemStack(Items.HOPPER), yes,
 				() -> c.groundEnabled, v -> c.groundEnabled = v, p -> new GroundItemsScreen(this)));
-		cards.add(new Card("FancyLoot", "Look von Drops", new ItemStack(Items.AMETHYST_SHARD), ExternalMods::flAvailable,
-				ExternalMods::flEnabled, ExternalMods::flSetEnabled, p -> new FancyLootScreen(this)));
-		cards.add(new Card("SkyLyrics", "Spotify-Lyrics in 3D", new ItemStack(Items.NOTE_BLOCK), ExternalMods::skyAvailable,
-				ExternalMods::skyEnabled, ExternalMods::skySetEnabled, p -> ExternalMods.skyScreen()));
 	}
 
 	@Override protected int wantedWidth() { return 28 + 3 * CW + 2 * GAP; }

@@ -7,10 +7,6 @@
 	"authors": ["Para"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",
-	"jars": [
-		{"file": "META-INF/jars/fancyloot.jar"},
-		{"file": "META-INF/jars/skylyrics.jar"}
-	],
 	"entrypoints": {
 		"client": ["de.paras.zockhilfe.ParasClient"]
 	},

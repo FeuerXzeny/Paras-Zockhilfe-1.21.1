@@ -70,16 +70,47 @@ public class CosmeticsScreen extends BaseScreen {
 		}
 		float baseY = headTop - Cosmetics.baseUp(c) * S + (showHelmet ? 0 : 0.0625f * S);
 		g.enableScissor(bx + 1, by + 1, bx + bw - 1, by + bh - 1);
-		for (Cosmetics.Box b : Cosmetics.boxes(c)) {
-			int x0 = Math.round(cx + b.x() * S), x1 = Math.round(cx + (b.x() + b.w()) * S);
-			int y1 = Math.round(baseY - b.u() * S), y0 = Math.round(baseY - (b.u() + b.h()) * S);
-			int col = 0xFF000000 | b.rgb();
-			g.fill(x0, y0, x1, y1, col);
-			g.fill(x0, y1 - 1, x1, y1, 0x40000000);
-		}
+		drawShapes(g, c, cx, baseY, S);
 		g.disableScissor();
 		Ui.text(g, font, "Frontansicht", bx, by + bh + 4, Theme.MUTED);
 		super.render(g, mx, my, delta);
+	}
+
+
+	private void drawShapes(GuiGraphics g, Config c, int cx, float baseY, float S) {
+		for (Cosmetics.Shape sh : Cosmetics.shapes(c)) {
+			int col = 0xFF000000 | sh.rgb();
+			int dark = 0xFF000000 | (((sh.rgb() >> 16 & 255) * 3 / 4) << 16) | (((sh.rgb() >> 8 & 255) * 3 / 4) << 8) | ((sh.rgb() & 255) * 3 / 4);
+			switch (sh.kind()) {
+				case BOX -> {
+					int x0 = Math.round(cx + sh.x() * S), x1 = Math.round(cx + (sh.x() + sh.a()) * S);
+					int y1 = Math.round(baseY - sh.u() * S), y0 = Math.round(baseY - (sh.u() + sh.b()) * S);
+					g.fill(x0, y0, x1, y1, col);
+					g.fill(x0, y1 - 1, x1, y1, dark);
+				}
+				case FRUSTUM -> {
+					int yb = Math.round(baseY - sh.u() * S), yt = Math.round(baseY - (sh.u() + sh.c()) * S);
+					int rows = Math.max(1, yb - yt);
+					for (int i = 0; i < rows; i++) {
+						float t = i / (float) rows;
+						float r = sh.b() + (sh.a() - sh.b()) * t;
+						float center = sh.x() + sh.shx() * (1 - t);
+						int x0 = Math.round(cx + (center - r) * S), x1 = Math.round(cx + (center + r) * S);
+						g.fill(x0, yt + i, Math.max(x0 + 1, x1), yt + i + 1, i % 3 == 0 ? col : (i % 3 == 1 ? col : dark));
+					}
+				}
+				default -> {
+					float cy = baseY - sh.u() * S;
+					int ry = Math.max(1, Math.round(sh.b() * S));
+					for (int i = -ry; i <= ry; i++) {
+						float k = (float) Math.sqrt(Math.max(0, 1 - (i * i) / (float) (ry * ry)));
+						int half = Math.max(1, Math.round(sh.a() * S * k));
+						int x0 = Math.round(cx + sh.x() * S) - half, x1 = Math.round(cx + sh.x() * S) + half;
+						g.fill(x0, Math.round(cy) + i, x1, Math.round(cy) + i + 1, i > ry / 3 ? dark : col);
+					}
+				}
+			}
+		}
 	}
 
 	@Override
