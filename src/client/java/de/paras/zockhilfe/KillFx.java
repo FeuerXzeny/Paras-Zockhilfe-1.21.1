@@ -60,6 +60,13 @@ public final class KillFx {
 		Minecraft mc = Minecraft.getInstance();
 		if (!p.enabled || e == null || e == mc.player) return;
 		if (e.getId() != lastHitId || tick - lastHitTick > 80) return;
+		boolean isPlayer = e instanceof Player;
+		switch (p.filter) {
+			case 1 -> { if (!isPlayer) return; }
+			case 2 -> { if (isPlayer) return; }
+			case 3 -> { if (!(e instanceof net.minecraft.world.entity.monster.Enemy)) return; }
+			default -> { }
+		}
 		lastHitId = -1;
 		KILLS.add(new Kill(e.getX(), e.getY(), e.getZ(), RNG.nextLong()));
 	}

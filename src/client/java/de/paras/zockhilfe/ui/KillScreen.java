@@ -25,6 +25,7 @@ public class KillScreen extends BaseScreen {
 		list = new ControlList(this.font);
 		list.add(ControlList.header("Kill-Effekt"))
 			.add(ControlList.toggle("Aktiv", () -> p.enabled, v -> p.enabled = v))
+			.add(ControlList.cycle("Gilt für", new String[]{"Alle", "Nur Spieler", "Nur Mobs", "Nur Monster"}, () -> p.filter, v -> p.filter = v))
 			.add(ControlList.cycle("Effekt", EFFECTS, () -> p.effect, v -> p.effect = v))
 			.add(ControlList.swatches("Farbe", PRESETS, () -> p.color, v -> p.color = v, false))
 			.add(ControlList.slider("Rot", 0, 255, 1, () -> (p.color >> 16) & 255,

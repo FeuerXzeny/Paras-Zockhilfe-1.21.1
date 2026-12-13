@@ -38,6 +38,8 @@ public class Config {
 		public int color = 0xFACC15;
 		public int opacity = 90;
 		public float size = 1.0f;
+		/** 0 alle, 1 nur Spieler, 2 nur Mobs (alles ausser Spielern), 3 nur feindliche Monster */
+		public int filter = 0;
 		/** Dauer in Ticks (20 = 1 Sekunde). */
 		public int duration = 20;
 	}
