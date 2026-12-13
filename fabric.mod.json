@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "paraszockhilfe",
+	"version": "${version}",
+	"name": "Paras Zockhilfe",
+	"description": "Hit-Tweaks (Shockwave) und Drop Guard in einem Menue. Oeffnen mit M.",
+	"authors": ["Para"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["de.paras.zockhilfe.ParasClient"]
+	},
+	"mixins": [
+		{
+			"config": "paraszockhilfe.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

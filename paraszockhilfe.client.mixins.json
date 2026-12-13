@@ -1,0 +1,19 @@
+{
+	"required": false,
+	"package": "de.paras.zockhilfe.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AbstractContainerScreenMixin",
+		"ItemInHandRendererMixin",
+		"ClientPacketListenerMixin",
+		"TotemAnimationGameRendererMixin",
+		"TotemAnimationGuiMixin",
+		"PlayerDisplayNameMixin",
+		"ArmorHideMixin",
+		"ItemEntityRenderStateMixin",
+		"ItemEntityRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

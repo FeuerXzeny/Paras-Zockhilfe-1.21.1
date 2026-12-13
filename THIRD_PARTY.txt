@@ -1,12 +1,3 @@
-In dieser Mod sind zwei fremde Mods unveraendert als Jar-in-Jar eingebettet
-(src/main/resources/META-INF/jars/):
-
-1) FancyLoot 1.0.0 von CatsFlex - Lizenz GPL-3.0
-   Quelle: https://github.com/catsflex/fancyloot
-2) SkyLyrics 5.2.0 von xeroxytb_200iq - Lizenz MIT
-   Copyright (c) xeroxytb_200iq. Die MIT-Lizenz erlaubt Nutzung und Weitergabe,
-   der Copyright-Hinweis muss erhalten bleiben.
-
-Paras Zockhilfe steuert beide nur ueber ihre oeffentlichen Einstellungen.
-Wichtig: Die einzelnen Jars von FancyLoot und SkyLyrics NICHT zusaetzlich in den
-mods-Ordner legen, sonst startet Minecraft mit einem "Duplicate mod"-Fehler.
+Diese Version fuer Minecraft 26.2 enthaelt KEINE eingebetteten fremden Mods.
+FancyLoot und SkyLyrics koennen (falls es 26.2-Versionen gibt) einzeln in den mods-Ordner
+gelegt werden; die Kaestchen in Paras Zockhilfe erkennen sie dann automatisch.

@@ -1,0 +1,13 @@
+PARAS ZOCKHILFE fuer Minecraft 26.2 - Hochladen auf GitHub
+===========================================================
+1. Neues Repository anlegen (z. B. "Paras-Zockhilfe-26-2"), damit die 1.21.11-Version unberuehrt bleibt.
+2. Alles aus diesem ZIP ins Repo hochladen (Add file > Upload files).
+   WICHTIG: Der Ordner ".github" ist versteckt und wird beim Hochladen oft vergessen.
+   Falls unter "Actions" kein Workflow erscheint:
+   Add file > Create new file > Name eintippen: .github/workflows/build.yml
+   und den Inhalt aus der Datei .github/workflows/build.yml hier einfuegen.
+3. Tab "Actions" > "Mod bauen" > fertige JAR unter "Artifacts" herunterladen.
+4. In .minecraft/mods legen, dazu Fabric Loader + Fabric API fuer 26.2.
+
+Cosmetics: bestehen aus einfarbigen, selbst gezeichneten Quadern, keine Minecraft-Bloecke/Wolle.
+FancyLoot und SkyLyrics sind nicht eingebaut.
