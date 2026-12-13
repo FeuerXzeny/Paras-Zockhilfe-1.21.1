@@ -1,0 +1,18 @@
+UPDATE-ANLEITUNG (Windows, GitHub)
+==================================
+Einmalig ist schon erledigt: Konto, Repository und der Workflow (.github/workflows/build.yml).
+Fuer jedes Update brauchst du NUR diese 5 Schritte. Nichts von Hand in Dateien aendern!
+
+1. Neues ZIP entpacken, den inneren Ordner "ParasZockhilfe" oeffnen.
+2. GitHub-Repository > "Datei hinzufuegen" > "Dateien hochladen".
+3. Im Ordner Strg+A, alles ins Browserfenster ziehen (Inhalt, nicht den Ordner).
+4. Unten "Aenderungen uebernehmen".
+5. Reiter "Aktionen": Warten bis gruener Haken > Eintrag anklicken > unten bei
+   "Artefakte" paras-zockhilfe-jar herunterladen > entpacken > JAR in .minecraft/mods.
+   Die ALTE paras-zockhilfe-JAR aus mods vorher loeschen!
+
+Deine Einstellungen gehen NICHT verloren: sie liegen in .minecraft/config/paras_zockhilfe.json.
+
+Wichtig:
+- Chrome-Uebersetzung auf GitHub AUSSCHALTEN (sonst steht im Code deutsches Kauderwelsch).
+- Bei rotem Build: Eintrag > "Erstellen" > Schritt "Bauen" > Screenshot der "error:"-Zeilen schicken.
