@@ -168,6 +168,24 @@ public class Config {
 	/** Zuletzt angezeigte Box (zum Wiederöffnen über den Knopf "Inventare"). */
 	public int invLastShown = 0;
 
+	// ---------- InvSee Summary (Item-Zähler neben Inventaren) ----------
+	public boolean sumEnabled = false;
+	public boolean sumNames = true;
+	public boolean sumArmor = true;
+	/** Hintergrund-Deckkraft in Prozent. */
+	public int sumBg = 70;
+	/** 0 = Liste, 1 = Kompakt (nur Symbole) */
+	public int sumLayout = 0;
+	public boolean sumOwn = false;
+	public boolean sumChests = true;
+	public boolean sumEnder = true;
+	public boolean sumOthers = true;
+	public List<String> sumItems = new ArrayList<>(List.of("minecraft:totem_of_undying", "minecraft:end_crystal",
+			"minecraft:enchanted_golden_apple", "minecraft:firework_rocket", "minecraft:ender_pearl",
+			"minecraft:cobweb", "minecraft:experience_bottle"));
+	public float sumX = -1f;
+	public float sumY = -1f;
+
 	// ---------- Totem-Anzeige an der Hotbar ----------
 	public boolean totemSlot = false;
 	/** 0 = unter, 1 = ueber, 2 = rechts, 3 = links vom Totem */
@@ -222,6 +240,7 @@ public class Config {
 		if (instance.kill == null) instance.kill = new KillProfile();
 		if (instance.groundItems == null) instance.groundItems = new HashMap<>();
 		if (instance.invSnaps == null) instance.invSnaps = new ArrayList<>();
+		if (instance.sumItems == null) instance.sumItems = new ArrayList<>();
 		instance.invSnaps.removeIf(sn -> sn == null || sn.ids == null || sn.counts == null || sn.ids.length != sn.counts.length);
 		if (instance.invShown >= instance.invSnaps.size()) instance.invShown = -1;
 		if (instance.profilesVersion < 1) {

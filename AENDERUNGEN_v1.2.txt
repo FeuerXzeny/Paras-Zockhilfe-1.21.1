@@ -22,3 +22,12 @@ v1.2.1
   Fabric-Screen-Events (wird als Letztes gezeichnet, ueber allen anderen Mods).
 - Ausgeblendet (x) bleibt oben rechts ein kleiner Knopf "Inventare" -> Klick = Box wieder da.
   (Nur wenn mindestens ein Inventar gespeichert ist.)
+
+v1.3.0
+- NEU: InvSee Summary (Menue > "InvSee Summary"). Zaehlt ausgewaehlte Items (max. 12) im
+  offenen Inventar und zeigt sie rechts daneben, dazu Ruestung mit Rest-Haltbarkeit.
+  Einstellbar: wo (fremde Inventare/invsee, Kisten/Faesser/Shulker, Enderkiste, eigenes
+  Inventar), Item-Namen, Ruestung, Liste/Kompakt, Hintergrund, Position (Box ziehen).
+  Item-Auswahl mit Suche aus allen Items im Spiel.
+  Erkennung: Kisten/Enderkiste ueber den Fenstertitel, alles andere mit Kisten-Layout
+  (z. B. /invsee) zaehlt als "fremdes Inventar".

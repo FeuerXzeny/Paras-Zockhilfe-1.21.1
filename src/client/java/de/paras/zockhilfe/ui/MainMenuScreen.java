@@ -57,6 +57,8 @@ public class MainMenuScreen extends BaseScreen {
 				() -> c.groundEnabled, v -> c.groundEnabled = v, p -> new GroundItemsScreen(this)));
 		cards.add(new Card("Inventare", "Speichern + anzeigen", new ItemStack(Items.CHEST), yes,
 				null, null, p -> new InventoriesScreen(this)));
+		cards.add(new Card("InvSee Summary", "Items zählen", new ItemStack(Items.TOTEM_OF_UNDYING), yes,
+				() -> c.sumEnabled, v -> c.sumEnabled = v, p -> new InvSummaryScreen(this)));
 	}
 
 	@Override protected int wantedWidth() { return 28 + 3 * CW + 2 * GAP; }

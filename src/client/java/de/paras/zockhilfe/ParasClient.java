@@ -33,6 +33,7 @@ public class ParasClient implements ClientModInitializer {
 				"key.paraszockhilfe.reset_pops", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
 		InvBox.register();
+		InvSummary.register();
 		ClientTickEvents.START_CLIENT_TICK.register(DropGuard::startTick);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (OPEN.consumeClick()) {
