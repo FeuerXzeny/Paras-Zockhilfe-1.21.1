@@ -1,0 +1,18 @@
+PARAS ZOCKHILFE v1.2 - Minecraft 1.21.11
+=====================================
+
+NEU
+- Begleiter-Pets (Menue > Cosmetics > Begleiter-Pet): Papagei (5 Farben), Mini-Drache,
+  Geist, Biene, Fledermaus, Katze. Auf der Schulter (rechts/links) oder fliegt hinterher
+  mit Fluegelschlag und leichtem Wippen. Groesse einstellbar. Nur fuer dich sichtbar (F5).
+  Die Katze sitzt immer auf der Schulter.
+
+GEAENDERT
+- Inventar-Box: kleiner, startet oben rechts in der Ecke. Im Inventar (E) an der Box
+  anfassen und ziehen = verschieben. Position wird gespeichert.
+  Zuruecksetzen: Menue > Inventare > "Box-Position zuruecksetzen".
+  Diagnose: beim ersten Anzeigen steht im Log "[Paras Zockhilfe] Inventar-Box wird gezeichnet bei x,y".
+
+UNGETESTET
+- Pets und verschiebbare Box wurden nicht im echten Minecraft getestet.
+- Beim Schleichen kann ein Schulter-Pet leicht neben der Schulter schweben.

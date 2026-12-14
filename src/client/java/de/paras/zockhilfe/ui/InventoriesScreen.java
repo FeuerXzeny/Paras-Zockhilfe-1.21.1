@@ -135,8 +135,11 @@ public class InventoriesScreen extends BaseScreen {
 			Ui.center(g, font, "Eintrag anklicken", vx + InvSnaps.width(PREVIEW_CELL) / 2, vy + 60, Theme.MUTED);
 		}
 		int iy = vy + 10 + InvSnaps.height(PREVIEW_CELL) + 6;
-		Ui.text(g, font, "Im Inventar: < > = wechseln,", vx, iy, Theme.MUTED);
-		Ui.text(g, font, "x = ausblenden.", vx, iy + 10, Theme.MUTED);
+		Ui.text(g, font, "Im Inventar (E): Box ziehen", vx, iy, Theme.MUTED);
+		Ui.text(g, font, "= verschieben, < > wechseln,", vx, iy + 10, Theme.MUTED);
+		Ui.text(g, font, "x = ausblenden.", vx, iy + 20, Theme.MUTED);
+		boolean rh = Ui.inside(mx, my, vx, iy + 34, 160, 12);
+		Ui.text(g, font, "Box-Position zurücksetzen", vx, iy + 36, rh ? Theme.TEXT : Theme.accent());
 
 		if (System.currentTimeMillis() < messageUntil) Ui.text(g, font, message, px + 14, py + ph - 10, Theme.GREEN);
 		super.render(g, mx, my, delta);
@@ -148,6 +151,14 @@ public class InventoriesScreen extends BaseScreen {
 		if (backHit(mx, my)) { onClose(); return true; }
 		Config c = Config.get();
 		if (Ui.inside(mx, my, saveX(), py + 50, 90, 18)) { doSave(); return true; }
+		int vx = px + pw - 14 - InvSnaps.width(PREVIEW_CELL);
+		int iy = py + 50 + 10 + InvSnaps.height(PREVIEW_CELL) + 6;
+		if (Ui.inside(mx, my, vx, iy + 34, 160, 12)) {
+			c.invBoxX = -1f; c.invBoxY = -1f;
+			Config.save();
+			flash("Box sitzt wieder oben rechts");
+			return true;
+		}
 		if (Ui.inside(mx, my, px + 14, py + 74, lw(), 12)) {
 			c.invInContainers = !c.invInContainers;
 			Config.save();

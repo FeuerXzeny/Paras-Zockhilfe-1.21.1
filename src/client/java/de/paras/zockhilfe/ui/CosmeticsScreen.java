@@ -32,6 +32,14 @@ public class CosmeticsScreen extends BaseScreen {
 			.add(ControlList.slider("Höhe über dem Helm", -0.15, 0.6, 0.01, () -> c.cosLift, v -> c.cosLift = (float) v, v -> String.format("%+.2f", v)))
 			.add(ControlList.cycle("Mützenfarbe", Cosmetics.COLOR_NAMES, () -> c.cosColor, v -> c.cosColor = v))
 			.add(ControlList.toggle("Helm in der Vorschau", () -> showHelmet, v -> showHelmet = v))
+			.add(ControlList.header("Begleiter-Pet"))
+			.add(ControlList.toggle("Pet anzeigen", () -> c.petEnabled, v -> c.petEnabled = v))
+			.add(ControlList.cycle("Pet", de.paras.zockhilfe.Pets.NAMES, () -> c.petType, v -> c.petType = v))
+			.add(ControlList.cycle("Position", de.paras.zockhilfe.Pets.MODES, () -> c.petMode, v -> c.petMode = v))
+			.add(ControlList.cycle("Seite", de.paras.zockhilfe.Pets.SIDES, () -> c.petSide, v -> c.petSide = v))
+			.add(ControlList.cycle("Papagei-Farbe", de.paras.zockhilfe.Pets.PARROT_COLORS, () -> c.petColor, v -> c.petColor = v))
+			.add(ControlList.slider("Pet-Größe", 0.5, 1.6, 0.05, () -> c.petScale, v -> c.petScale = (float) v, v -> String.format("%.2fx", v)))
+			.add(ControlList.info("Die Katze sitzt immer auf der Schulter."))
 			.add(ControlList.info("Sichtbar in der 3. Person (F5). Nur für dich."));
 	}
 
@@ -42,7 +50,7 @@ public class CosmeticsScreen extends BaseScreen {
 		list.bounds(px + 14, py + 46, lw, ph - 58);
 		drawBackdrop(g);
 		drawPanel(g);
-		drawTitle(g, "Cosmetics", "Mützen und mehr, sitzen über dem Helm");
+		drawTitle(g, "Cosmetics", "Hüte über dem Helm und Begleiter-Pets");
 		drawBack(g, mx, my);
 		list.render(g, mx, my);
 
@@ -54,8 +62,15 @@ public class CosmeticsScreen extends BaseScreen {
 		float S = 110f;
 		int cx = bx + bw / 2;
 		int headTop = by + bh - 62 - 32;
-		// Hals/Koerper
+		int neckY = headTop + (int) (0.5f * S);
+		boolean petBehind = c.petEnabled && !de.paras.zockhilfe.Pets.onShoulder(c);
+		g.enableScissor(bx + 1, by + 1, bx + bw - 1, by + bh - 1);
+		if (petBehind) drawBoxes(g, de.paras.zockhilfe.Pets.shapes(c), cx, neckY + de.paras.zockhilfe.Pets.anchorY(c) * S, S);
+		g.disableScissor();
+		// Hals/Koerper + Arme
 		g.fill(cx - 28, headTop + 55, cx + 28, by + bh - 1, 0xFF3C7A8C);
+		g.fill(cx - 55, neckY, cx - 28, by + bh - 1, 0xFF34707F);
+		g.fill(cx + 28, neckY, cx + 55, by + bh - 1, 0xFF34707F);
 		// Kopf (0.5 Bloecke breit)
 		int hw = (int) (0.5f * S / 2f);
 		g.fill(cx - hw, headTop, cx + hw, headTop + 2 * hw, 0xFFC69C6D);
@@ -70,7 +85,8 @@ public class CosmeticsScreen extends BaseScreen {
 		}
 		float baseY = headTop - Cosmetics.baseUp(c) * S + (showHelmet ? 0 : 0.0625f * S);
 		g.enableScissor(bx + 1, by + 1, bx + bw - 1, by + bh - 1);
-		drawShapes(g, c, cx, baseY, S);
+		drawBoxes(g, Cosmetics.shapes(c), cx, baseY, S);
+		if (c.petEnabled && !petBehind) drawBoxes(g, de.paras.zockhilfe.Pets.shapes(c), cx, neckY + de.paras.zockhilfe.Pets.anchorY(c) * S, S);
 		g.disableScissor();
 		Ui.text(g, font, "Frontansicht", bx, by + bh + 4, Theme.MUTED);
 		super.render(g, mx, my, delta);
@@ -78,8 +94,8 @@ public class CosmeticsScreen extends BaseScreen {
 
 
 	/** Frontansicht: Kästen von hinten nach vorne, Vorderseite + helle Oberkante + dunkle Unterkante. */
-	private void drawShapes(GuiGraphics g, Config c, int cx, float baseY, float S) {
-		java.util.List<Cosmetics.Shape> list = new java.util.ArrayList<>(Cosmetics.shapes(c));
+	private void drawBoxes(GuiGraphics g, java.util.List<Cosmetics.Shape> shapes, int cx, float baseY, float S) {
+		java.util.List<Cosmetics.Shape> list = new java.util.ArrayList<>(shapes);
 		list.sort((a, b) -> Float.compare(b.z() + b.c(), a.z() + a.c()));
 		for (Cosmetics.Shape sh : list) {
 			float lift = sh.bright() ? 0.18f : 0f;

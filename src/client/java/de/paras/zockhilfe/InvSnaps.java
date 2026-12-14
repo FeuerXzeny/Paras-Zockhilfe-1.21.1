@@ -128,6 +128,7 @@ public final class InvSnaps {
 		while (font.width(title) > maxTitle && title.length() > 1) title = title.substring(0, title.length() - 1);
 		if (!title.equals(sn.name)) title = title.substring(0, Math.max(1, title.length() - 1)) + ".";
 		Ui.text(g, font, title, x + 4, y + 4, accent);
+		if (controls) g.fill(x + 2, y + 14, x + w - 2, y + 15, de.paras.zockhilfe.Theme.accentA(60));
 
 		if (controls) {
 			button(g, font, x + w - 37, y + 2, "<", hitPrev(mx, my, x, y, cell), false);

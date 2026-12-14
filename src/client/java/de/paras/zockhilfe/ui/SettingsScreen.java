@@ -70,7 +70,7 @@ public class SettingsScreen extends BaseScreen {
 						c.altBypass = d.altBypass; c.showBlockMessage = d.showBlockMessage;
 						Config.save(); confirmReset = false;
 					}, true))
-			.add(ControlList.info("Paras Zockhilfe v1.1 - Minecraft 1.21.11"));
+			.add(ControlList.info("Paras Zockhilfe v1.2 - Minecraft 1.21.11"));
 	}
 
 	@Override

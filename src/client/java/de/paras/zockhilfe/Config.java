@@ -113,6 +113,16 @@ public class Config {
 	public float cosScale = 1.0f;
 	public float cosLift = -0.04f;
 	public int cosColor = 0;
+	// ---------- Begleiter-Pet (Teil der Cosmetics) ----------
+	public boolean petEnabled = false;
+	/** 0 Papagei, 1 Mini-Drache, 2 Geist, 3 Biene, 4 Fledermaus, 5 Katze */
+	public int petType = 0;
+	/** 0 auf der Schulter, 1 fliegt hinterher (Katze sitzt immer auf der Schulter) */
+	public int petMode = 0;
+	/** 0 rechts, 1 links */
+	public int petSide = 0;
+	public int petColor = 0;
+	public float petScale = 1.0f;
 
 	// ---------- HUD ----------
 	public boolean hudEnabled = false;
@@ -152,6 +162,9 @@ public class Config {
 	public int invShown = -1;
 	/** Auch in Kisten/Öfen usw. anzeigen, nicht nur im eigenen Inventar. */
 	public boolean invInContainers = true;
+	/** Position der Box als Anteil des freien Platzes (0..1). -1 = Standard (oben rechts). */
+	public float invBoxX = -1f;
+	public float invBoxY = -1f;
 
 	// ---------- Totem-Anzeige an der Hotbar ----------
 	public boolean totemSlot = false;

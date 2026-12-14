@@ -42,10 +42,12 @@ public class MainMenuScreen extends BaseScreen {
 				() -> c.handEnabled, v -> c.handEnabled = v, p -> new HandItemScreen(this)));
 		cards.add(new Card("HUD", "Combo, Totems, Pops", new ItemStack(Items.CLOCK), yes,
 				() -> c.hudEnabled, v -> c.hudEnabled = v, p -> new HudScreen(this)));
-		cards.add(new Card("Cosmetics", "Mützen, Krone, Halo", new ItemStack(Items.GOLDEN_HELMET), yes,
-				() -> de.paras.zockhilfe.Cosmetics.any(c), v -> {
-					if (!v) for (int i = 0; i < de.paras.zockhilfe.Cosmetics.NAMES.length; i++) de.paras.zockhilfe.Cosmetics.set(c, i, false);
-					else de.paras.zockhilfe.Cosmetics.set(c, 0, true);
+		cards.add(new Card("Cosmetics", "Hüte + Pets", new ItemStack(Items.GOLDEN_HELMET), yes,
+				() -> de.paras.zockhilfe.Cosmetics.any(c) || c.petEnabled, v -> {
+					if (!v) {
+						for (int i = 0; i < de.paras.zockhilfe.Cosmetics.NAMES.length; i++) de.paras.zockhilfe.Cosmetics.set(c, i, false);
+						c.petEnabled = false;
+					} else de.paras.zockhilfe.Cosmetics.set(c, 0, true);
 				}, p -> new CosmeticsScreen(this)));
 		cards.add(new Card("Rüstung", "Teile ausblenden", new ItemStack(Items.NETHERITE_CHESTPLATE), yes,
 				() -> c.armorHide, v -> c.armorHide = v, p -> new ArmorScreen(this)));

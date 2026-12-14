@@ -196,28 +196,34 @@ public final class Cosmetics {
 
 	// ------------------------------------------------------------ Zeichnen im Spiel
 
+	/** Hüte: Basis über der Kopfoberseite (Kopf geht im Modell-Raum bis y = -0.5). */
 	public static void emit(PoseStack.Pose pose, VertexConsumer vc, List<Shape> shapes, float baseUp) {
-		for (Shape sh : shapes) emitBox(pose, vc, sh, baseUp);
+		emitAt(pose, vc, shapes, -0.5f - baseUp);
 	}
 
-	private static void emitBox(PoseStack.Pose pose, VertexConsumer vc, Shape sh, float bu) {
+	/** Zeichnet Kästen so, dass u=0 bei Modell-Raum-y = baseY liegt (y zeigt nach unten). */
+	public static void emitAt(PoseStack.Pose pose, VertexConsumer vc, List<Shape> shapes, float baseY) {
+		for (Shape sh : shapes) emitBox(pose, vc, sh, baseY);
+	}
+
+	private static void emitBox(PoseStack.Pose pose, VertexConsumer vc, Shape sh, float base) {
 		float x0 = sh.x(), x1 = x0 + sh.a(), u0 = sh.u(), u1 = u0 + sh.b(), z0 = sh.z(), z1 = z0 + sh.c();
 		float lift = sh.bright() ? 0.18f : 0f;
 		// Seitenflächen: unten etwas dunkler als oben (weicher Verlauf)
 		float lo = 0.86f;
-		face(pose, vc, sh, bu, SHADE_FRONT + lift, lo, x0, u0, z0, x1, u0, z0, x1, u1, z0, x0, u1, z0);  // vorne
-		face(pose, vc, sh, bu, SHADE_FRONT + lift, lo, x1, u0, z1, x0, u0, z1, x0, u1, z1, x1, u1, z1);  // hinten
-		face(pose, vc, sh, bu, SHADE_SIDE + lift, lo, x0, u0, z1, x0, u0, z0, x0, u1, z0, x0, u1, z1);   // links
-		face(pose, vc, sh, bu, SHADE_SIDE + lift, lo, x1, u0, z0, x1, u0, z1, x1, u1, z1, x1, u1, z0);   // rechts
-		face(pose, vc, sh, bu, SHADE_TOP + lift, 1f, x0, u1, z0, x1, u1, z0, x1, u1, z1, x0, u1, z1);    // oben
-		face(pose, vc, sh, bu, SHADE_BOTTOM + lift, 1f, x0, u0, z1, x1, u0, z1, x1, u0, z0, x0, u0, z0); // unten
+		face(pose, vc, sh, base, SHADE_FRONT + lift, lo, x0, u0, z0, x1, u0, z0, x1, u1, z0, x0, u1, z0);  // vorne
+		face(pose, vc, sh, base, SHADE_FRONT + lift, lo, x1, u0, z1, x0, u0, z1, x0, u1, z1, x1, u1, z1);  // hinten
+		face(pose, vc, sh, base, SHADE_SIDE + lift, lo, x0, u0, z1, x0, u0, z0, x0, u1, z0, x0, u1, z1);   // links
+		face(pose, vc, sh, base, SHADE_SIDE + lift, lo, x1, u0, z0, x1, u0, z1, x1, u1, z1, x1, u1, z0);   // rechts
+		face(pose, vc, sh, base, SHADE_TOP + lift, 1f, x0, u1, z0, x1, u1, z0, x1, u1, z1, x0, u1, z1);    // oben
+		face(pose, vc, sh, base, SHADE_BOTTOM + lift, 1f, x0, u0, z1, x1, u0, z1, x1, u0, z0, x0, u0, z0); // unten
 	}
 
 	/**
 	 * Eine Kasten-Seite (beide Seiten sichtbar). Ecken mit niedrigem u bekommen
 	 * zusätzlich den Faktor {@code low} - das gibt den sanften Verlauf nach unten.
 	 */
-	private static void face(PoseStack.Pose pose, VertexConsumer vc, Shape sh, float bu, float f, float low,
+	private static void face(PoseStack.Pose pose, VertexConsumer vc, Shape sh, float base, float f, float low,
 							 float x0, float u0, float z0, float x1, float u1, float z1,
 							 float x2, float u2, float z2, float x3, float u3, float z3) {
 		float mid = sh.u() + sh.b() * 0.5f;
@@ -226,7 +232,6 @@ public final class Cosmetics {
 		int c1 = shade(rgb, f * (u1 < mid ? low : 1f));
 		int c2 = shade(rgb, f * (u2 < mid ? low : 1f));
 		int c3 = shade(rgb, f * (u3 < mid ? low : 1f));
-		float base = -0.5f - bu;
 		v(pose, vc, x0, base - u0, z0, c0); v(pose, vc, x1, base - u1, z1, c1);
 		v(pose, vc, x2, base - u2, z2, c2); v(pose, vc, x3, base - u3, z3, c3);
 		v(pose, vc, x3, base - u3, z3, c3); v(pose, vc, x2, base - u2, z2, c2);

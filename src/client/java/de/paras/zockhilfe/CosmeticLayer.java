@@ -12,7 +12,7 @@ import org.joml.Quaternionf;
 
 import java.util.List;
 
-/** Zeichnet Cosmetics (eigene Formen) auf den Kopf des eigenen Spielers, über dem Helm. */
+/** Zeichnet Cosmetics (Hüte über dem Helm + Begleiter-Pet) für den eigenen Spieler. */
 public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public CosmeticLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 		super(parent);
@@ -22,10 +22,19 @@ public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public void submit(PoseStack matrices, SubmitNodeCollector queue, int light, AvatarRenderState state, float yRot, float xRot) {
 		Config c = Config.get();
 		Minecraft mc = Minecraft.getInstance();
-		if (!Cosmetics.any(c) || mc.player == null || state.isInvisible) return;
+		boolean hats = Cosmetics.any(c);
+		if ((!hats && !c.petEnabled) || mc.player == null || state.isInvisible) return;
 		// nur der eigene Spieler: Position vergleichen
 		double dx = state.x - mc.player.getX(), dy = state.y - mc.player.getY(), dz = state.z - mc.player.getZ();
 		if (dx * dx + dy * dy + dz * dz > 0.6) return;
+
+		// Pet: hängt am Körper (nicht am Kopf), deshalb VOR der Kopf-Drehung zeichnen
+		if (c.petEnabled) {
+			final List<Cosmetics.Shape> pet = Pets.shapes(c);
+			final float petY = Pets.anchorY(c);
+			queue.order(0).submitCustomGeometry(matrices, RenderTypes.debugFilledBox(), (pose, vc) -> Cosmetics.emitAt(pose, vc, pet, petY));
+		}
+		if (!hats) return;
 
 		final float baseUp = Cosmetics.baseUp(c);
 		final List<Cosmetics.Shape> shapes = Cosmetics.shapes(c);

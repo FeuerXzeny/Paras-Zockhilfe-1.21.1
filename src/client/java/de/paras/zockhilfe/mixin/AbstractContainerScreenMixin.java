@@ -22,10 +22,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class AbstractContainerScreenMixin {
 	@Shadow protected int leftPos;
 	@Shadow protected int topPos;
-	@Shadow protected int imageWidth;
 
-	/** Zellgröße der Inventar-Screenshot-Box neben dem Inventar. */
-	@Unique private static final int PARAS_CELL = 12;
+	/** Zellgröße der Inventar-Screenshot-Box (klein, verschiebbar). */
+	@Unique private static final int PARAS_CELL = 10;
+	@Unique private static boolean paras$dragging;
+	@Unique private static double paras$grabX, paras$grabY;
+	@Unique private static boolean paras$logged;
 
 	/** Blockiert Droppen per Q / Strg+Q und Klick ausserhalb des Fensters. */
 	@Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true, require = 0)
@@ -53,10 +55,14 @@ public abstract class AbstractContainerScreenMixin {
 		if (sn != null) {
 			int[] p = paras$pos();
 			InvSnaps.draw(g, Minecraft.getInstance().font, sn, p[0], p[1], PARAS_CELL, true, mx, my);
+			if (!paras$logged) {
+				System.out.println("[Paras Zockhilfe] Inventar-Box wird gezeichnet bei " + p[0] + "," + p[1]);
+				paras$logged = true;
+			}
 		}
 	}
 
-	/** Klicks auf X / Pfeile der Screenshot-Box. Klicks in der Box gehen NICHT ans Inventar (kein Droppen). */
+	/** Klicks auf X / Pfeile, Ziehen an der Titelleiste. Klicks in der Box gehen NICHT ans Inventar (kein Droppen). */
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, require = 0)
 	private void paras$click(MouseButtonEvent e, boolean dbl, CallbackInfoReturnable<Boolean> cir) {
 		Config.InvSnapshot sn = paras$shown();
@@ -75,7 +81,32 @@ public abstract class AbstractContainerScreenMixin {
 		} else if (InvSnaps.hitNext(mx, my, p[0], p[1], PARAS_CELL)) {
 			c.invShown = Math.floorMod(c.invShown + 1, n);
 			Config.save();
+		} else {
+			// irgendwo sonst in der Box anfassen = verschieben
+			paras$dragging = true;
+			paras$grabX = mx - p[0];
+			paras$grabY = my - p[1];
 		}
+		cir.setReturnValue(true);
+	}
+
+	@Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true, require = 0)
+	private void paras$drag(MouseButtonEvent e, double dx, double dy, CallbackInfoReturnable<Boolean> cir) {
+		if (!paras$dragging) return;
+		AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
+		int freeW = Math.max(1, self.width - InvSnaps.width(PARAS_CELL));
+		int freeH = Math.max(1, self.height - InvSnaps.height(PARAS_CELL));
+		Config c = Config.get();
+		c.invBoxX = (float) Math.max(0, Math.min(1, (e.x() - paras$grabX) / freeW));
+		c.invBoxY = (float) Math.max(0, Math.min(1, (e.y() - paras$grabY) / freeH));
+		cir.setReturnValue(true);
+	}
+
+	@Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true, require = 0)
+	private void paras$release(MouseButtonEvent e, CallbackInfoReturnable<Boolean> cir) {
+		if (!paras$dragging) return;
+		paras$dragging = false;
+		Config.save();
 		cir.setReturnValue(true);
 	}
 
@@ -87,14 +118,14 @@ public abstract class AbstractContainerScreenMixin {
 		return c.invSnaps.get(c.invShown);
 	}
 
-	/** Links neben dem Inventar; wenn dort kein Platz ist, rechts daneben. */
+	/** Gespeicherte Position (Anteil des freien Platzes); Standard: oben rechts in der Ecke. */
 	@Unique
 	private int[] paras$pos() {
-		int w = InvSnaps.width(PARAS_CELL);
-		int screenW = ((AbstractContainerScreen<?>) (Object) this).width;
-		int x = this.leftPos - w - 6;
-		if (x < 2) x = this.leftPos + this.imageWidth + 6;
-		if (x + w > screenW - 2) x = 2;
-		return new int[]{x, this.topPos};
+		AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
+		int w = InvSnaps.width(PARAS_CELL), h = InvSnaps.height(PARAS_CELL);
+		int freeW = Math.max(0, self.width - w), freeH = Math.max(0, self.height - h);
+		Config c = Config.get();
+		if (c.invBoxX < 0 || c.invBoxY < 0) return new int[]{Math.max(0, self.width - w - 4), 4};
+		return new int[]{Math.round(c.invBoxX * freeW), Math.round(c.invBoxY * freeH)};
 	}
 }
