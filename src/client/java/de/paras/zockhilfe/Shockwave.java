@@ -20,7 +20,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
-/** Hit-Effekte (Ring, Doppelring, Kuppel, Spirale, Saeule, Funken, Puls) fuer Hits, Mace-Hits und Totem-Pops. */
+/** Hit-Effekte (Ring, Doppelring, Kuppel, Spirale, Saeule, Funken, Puls, Stern, Tornado, Doppelhelix, Wellenring, Quadrat, Bluete) fuer Hits, Mace-Hits und Totem-Pops. */
 public final class Shockwave {
 	private static final class Wave {
 		final double x, y, z;
@@ -155,6 +155,29 @@ public final class Shockwave {
 						band(vc, m, w.x, w.y + 0.01 * k, w.z, p.range * ee, width, (float) (p.opacity / 100.0 * (1 - tt)), p.color, p.rainbow);
 					}
 				}
+				case 7 -> {
+					rays(vc, m, w.x, w.y, w.z, r, width, alpha, p, 8, t * 0.6);
+					band(vc, m, w.x, w.y, w.z, Math.max(0.2, r * 0.35), width * 0.7, alpha, p.color, p.rainbow);
+				}
+				case 8 -> {
+					for (int k = 0; k < 6; k++) {
+						double f = k / 5.0;
+						double rr = Math.max(0.2, (0.25 + f * 0.9) * p.range * 0.45 * eased);
+						double yy = w.y + f * p.range * 0.55 * eased;
+						double sway = Math.sin(t * 9 + k) * 0.08 * f;
+						band(vc, m, w.x + sway, yy, w.z + Math.cos(t * 9 + k) * 0.08 * f, rr, width * 0.6, alpha * (float) (1 - f * 0.4), p.color, p.rainbow);
+					}
+				}
+				case 9 -> {
+					helix(vc, m, w.x, w.y, w.z, Math.max(0.35, p.range * 0.3), p.range * 0.8 * eased, width, alpha, p, t, 0);
+					helix(vc, m, w.x, w.y, w.z, Math.max(0.35, p.range * 0.3), p.range * 0.8 * eased, width, alpha, p, t, Math.PI);
+				}
+				case 10 -> path(vc, m, w.x, w.y, w.z, a -> r * (1 + 0.12 * Math.sin(a * 7 + t * 10)), width, alpha, p);
+				case 11 -> {
+					double rot = t * 1.6;
+					path(vc, m, w.x, w.y, w.z, a -> r / Math.max(Math.abs(Math.cos(a - rot)), Math.abs(Math.sin(a - rot))) * 0.85, width, alpha, p);
+				}
+				case 12 -> path(vc, m, w.x, w.y, w.z, a -> r * (0.45 + 0.55 * Math.abs(Math.cos(a * 3 + t * 2))), width, alpha, p);
 				default -> band(vc, m, w.x, w.y, w.z, r, width, alpha, p.color, p.rainbow);
 			}
 		}
@@ -200,6 +223,68 @@ public final class Shockwave {
 			quad2(vc, m, (float) (prevX - px), (float) prevY, (float) (prevZ - pz), (float) (prevX + px), (float) prevY, (float) (prevZ + pz),
 					(float) (x + px), (float) yy, (float) (z + pz), (float) (x - px), (float) yy, (float) (z - pz), col, col, col, col);
 			prevX = x; prevZ = z; prevY = yy;
+		}
+	}
+
+	/** Flache Linie, deren Abstand zur Mitte vom Winkel abhaengt (Wellenring, Quadrat, Bluete). */
+	private static void path(VertexConsumer vc, Matrix4f m, double cx, double y, double cz,
+							 java.util.function.DoubleUnaryOperator radius, double width, float alpha, Config.HitProfile p) {
+		final int seg = 120;
+		float fy = (float) (y + 0.05);
+		double hw = width * 0.6;
+		for (int i = 0; i < seg; i++) {
+			double a0 = Math.PI * 2 * i / seg, a1 = Math.PI * 2 * (i + 1) / seg;
+			double r0 = radius.applyAsDouble(a0), r1 = radius.applyAsDouble(a1);
+			if (r0 < 0.15 && r1 < 0.15) continue;
+			int rgb = p.rainbow ? hsv((float) (((a0 / (Math.PI * 2)) + tick * 0.03) % 1.0)) : (p.color & 0xFFFFFF);
+			int col = argb(alpha, rgb);
+			float x0i = (float) (cx + Math.cos(a0) * (r0 - hw)), z0i = (float) (cz + Math.sin(a0) * (r0 - hw));
+			float x0o = (float) (cx + Math.cos(a0) * (r0 + hw)), z0o = (float) (cz + Math.sin(a0) * (r0 + hw));
+			float x1i = (float) (cx + Math.cos(a1) * (r1 - hw)), z1i = (float) (cz + Math.sin(a1) * (r1 - hw));
+			float x1o = (float) (cx + Math.cos(a1) * (r1 + hw)), z1o = (float) (cz + Math.sin(a1) * (r1 + hw));
+			quad2(vc, m, x0i, fy, z0i, x0o, fy, z0o, x1o, fy, z1o, x1i, fy, z1i, col, col, col, col);
+		}
+	}
+
+	/** Stern: flache Strahlen, die von der Mitte nach aussen schiessen und spitz zulaufen. */
+	private static void rays(VertexConsumer vc, Matrix4f m, double cx, double y, double cz, double r, double width,
+							 float alpha, Config.HitProfile p, int count, double spin) {
+		if (r < 0.2) return;
+		float fy = (float) (y + 0.05);
+		for (int k = 0; k < count * 2; k++) {
+			boolean longRay = k % 2 == 0;
+			double a = Math.PI * 2 * k / (count * 2) + spin;
+			double len = longRay ? r : r * 0.6;
+			double in = r * 0.15;
+			double bw = width * (longRay ? 1.6 : 1.1);
+			double ca = Math.cos(a), sa = Math.sin(a), px = -sa * bw, pz = ca * bw;
+			int rgb = p.rainbow ? hsv((float) ((k / (double) (count * 2) + tick * 0.03) % 1.0)) : (p.color & 0xFFFFFF);
+			int base = argb(alpha, rgb), tip = argb(alpha * 0.25f, rgb);
+			float bx = (float) (cx + ca * in), bz = (float) (cz + sa * in);
+			float tx = (float) (cx + ca * len), tz = (float) (cz + sa * len);
+			quad2(vc, m, (float) (bx - px), fy, (float) (bz - pz), (float) (bx + px), fy, (float) (bz + pz),
+					tx, fy, tz, tx, fy, tz, base, base, tip, tip);
+		}
+	}
+
+	/** Spirale, die senkrecht um das Ziel nach oben laeuft (fuer die Doppelhelix). */
+	private static void helix(VertexConsumer vc, Matrix4f m, double cx, double y, double cz, double rad, double h,
+							  double width, float alpha, Config.HitProfile p, double t, double phase) {
+		if (h < 0.1) return;
+		final int n = 60;
+		double hw = width * 0.7;
+		double pxp = 0, pzp = 0, pyp = 0;
+		for (int i = 0; i <= n; i++) {
+			double f = i / (double) n;
+			double ang = f * Math.PI * 4 + t * 8 + phase;
+			double x = cx + Math.cos(ang) * rad, z = cz + Math.sin(ang) * rad, yy = y + 0.05 + f * h;
+			if (i > 0) {
+				int rgb = p.rainbow ? hsv((float) ((f + tick * 0.03) % 1.0)) : (p.color & 0xFFFFFF);
+				int col = argb(alpha * (float) (1 - f * 0.6), rgb);
+				quad2(vc, m, (float) pxp, (float) (pyp - hw), (float) pzp, (float) pxp, (float) (pyp + hw), (float) pzp,
+						(float) x, (float) (yy + hw), (float) z, (float) x, (float) (yy - hw), (float) z, col, col, col, col);
+			}
+			pxp = x; pzp = z; pyp = yy;
 		}
 	}
 

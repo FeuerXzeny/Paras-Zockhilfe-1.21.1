@@ -61,7 +61,7 @@ public class GroundItemsScreen extends BaseScreen {
 		list = new ControlList(this.font);
 		list.add(ControlList.header("Größe am Boden"))
 			.add(ControlList.toggle("Boden-Anpassung aktiv", () -> c.groundEnabled, v -> c.groundEnabled = v))
-			.add(ControlList.cycle("Darstellung", new String[]{"3D drehend (normal)", "3D zur Kamera", "3D stehend", "Flach drehend", "Flach zur Kamera", "Flach stehend"}, () -> c.groundMode, v -> c.groundMode = v))
+			.add(ControlList.cycle("Darstellung", new String[]{"3D drehend (normal)", "3D zur Kamera", "3D stehend", "2D papierdünn drehend", "2D papierdünn zur Kamera", "2D papierdünn stehend"}, () -> c.groundMode, v -> c.groundMode = v))
 			.add(ControlList.toggle("Auf und ab schweben", () -> c.groundBob, v -> c.groundBob = v))
 			.add(ControlList.slider("Drehtempo", 0.2, 3.0, 0.1, () -> c.groundSpin, v -> c.groundSpin = (float) v, v -> String.format("%.1fx", v)))
 			.add(ControlList.slider("Alle Items", 0.3, 3.0, 0.05, () -> c.groundScale, v -> c.groundScale = (float) v, v -> String.format("%.2fx", v)))
@@ -140,8 +140,20 @@ public class GroundItemsScreen extends BaseScreen {
 		if (!st.isEmpty()) {
 			g.enableScissor(rx + 1, by + 1, rx + rw - 1, by + bh - 1);
 			g.pose().pushMatrix();
-			g.pose().translate(rx + rw / 2f, by + bh * 0.62f);
-			g.pose().scale(2.0f * s, (c.groundEnabled && c.groundMode >= 3) ? 2.0f * s : 2.0f * s);
+			// Animierte Vorschau: Drehung (als Breite), Schweben (auf/ab), 2D = hauchdünn von der Seite
+			float ticks = (System.currentTimeMillis() % 600000L) / 50f;
+			int mode = c.groundEnabled ? c.groundMode : 0;
+			boolean bob = !c.groundEnabled || c.groundBob;
+			double ang;
+			if (mode == 1 || mode == 4) ang = 0;
+			else if (mode == 2 || mode == 5) ang = 0.5;
+			else ang = ticks / 20.0 * (c.groundEnabled ? c.groundSpin : 1f);
+			float w = (float) Math.cos(ang);
+			float minW = mode >= 3 ? 0.03f : 0.35f;
+			if (Math.abs(w) < minW) w = w < 0 ? -minW : minW;
+			float bobY = bob ? (float) Math.sin(ticks / 10.0) * 5f : 0f;
+			g.pose().translate(rx + rw / 2f, by + bh * 0.62f - bobY);
+			g.pose().scale(2.0f * s * w, 2.0f * s);
 			g.renderItem(st, -8, -14);
 			g.pose().popMatrix();
 			g.disableScissor();

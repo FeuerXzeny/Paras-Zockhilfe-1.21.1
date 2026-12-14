@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 
-/** Cosmetics-Reiter: Mütze, Zylinder, Krone, Heiligenschein, Hörner - mit Vorschau. */
+/** Cosmetics-Reiter: 14 Kopfteile aus einfarbigen Kästen - mit Vorschau. */
 public class CosmeticsScreen extends BaseScreen {
 	private ControlList list;
 	private boolean showHelmet = true;
@@ -77,39 +77,23 @@ public class CosmeticsScreen extends BaseScreen {
 	}
 
 
+	/** Frontansicht: Kästen von hinten nach vorne, Vorderseite + helle Oberkante + dunkle Unterkante. */
 	private void drawShapes(GuiGraphics g, Config c, int cx, float baseY, float S) {
-		for (Cosmetics.Shape sh : Cosmetics.shapes(c)) {
-			int col = 0xFF000000 | sh.rgb();
-			int dark = 0xFF000000 | (((sh.rgb() >> 16 & 255) * 3 / 4) << 16) | (((sh.rgb() >> 8 & 255) * 3 / 4) << 8) | ((sh.rgb() & 255) * 3 / 4);
-			switch (sh.kind()) {
-				case BOX -> {
-					int x0 = Math.round(cx + sh.x() * S), x1 = Math.round(cx + (sh.x() + sh.a()) * S);
-					int y1 = Math.round(baseY - sh.u() * S), y0 = Math.round(baseY - (sh.u() + sh.b()) * S);
-					g.fill(x0, y0, x1, y1, col);
-					g.fill(x0, y1 - 1, x1, y1, dark);
-				}
-				case FRUSTUM -> {
-					int yb = Math.round(baseY - sh.u() * S), yt = Math.round(baseY - (sh.u() + sh.c()) * S);
-					int rows = Math.max(1, yb - yt);
-					for (int i = 0; i < rows; i++) {
-						float t = i / (float) rows;
-						float r = sh.b() + (sh.a() - sh.b()) * t;
-						float center = sh.x() + sh.shx() * (1 - t);
-						int x0 = Math.round(cx + (center - r) * S), x1 = Math.round(cx + (center + r) * S);
-						g.fill(x0, yt + i, Math.max(x0 + 1, x1), yt + i + 1, i % 3 == 0 ? col : (i % 3 == 1 ? col : dark));
-					}
-				}
-				default -> {
-					float cy = baseY - sh.u() * S;
-					int ry = Math.max(1, Math.round(sh.b() * S));
-					for (int i = -ry; i <= ry; i++) {
-						float k = (float) Math.sqrt(Math.max(0, 1 - (i * i) / (float) (ry * ry)));
-						int half = Math.max(1, Math.round(sh.a() * S * k));
-						int x0 = Math.round(cx + sh.x() * S) - half, x1 = Math.round(cx + sh.x() * S) + half;
-						g.fill(x0, Math.round(cy) + i, x1, Math.round(cy) + i + 1, i > ry / 3 ? dark : col);
-					}
-				}
-			}
+		java.util.List<Cosmetics.Shape> list = new java.util.ArrayList<>(Cosmetics.shapes(c));
+		list.sort((a, b) -> Float.compare(b.z() + b.c(), a.z() + a.c()));
+		for (Cosmetics.Shape sh : list) {
+			float lift = sh.bright() ? 0.18f : 0f;
+			int front = Cosmetics.shade(sh.rgb(), Cosmetics.SHADE_FRONT + lift);
+			int low = Cosmetics.shade(sh.rgb(), (Cosmetics.SHADE_FRONT + lift) * 0.86f);
+			int top = Cosmetics.shade(sh.rgb(), Cosmetics.SHADE_TOP + lift);
+			int x0 = Math.round(cx + sh.x() * S), x1 = Math.round(cx + (sh.x() + sh.a()) * S);
+			int y1 = Math.round(baseY - sh.u() * S), y0 = Math.round(baseY - (sh.u() + sh.b()) * S);
+			if (x1 <= x0) x1 = x0 + 1;
+			if (y1 <= y0) y1 = y0 + 1;
+			int midY = (y0 + y1) / 2;
+			g.fill(x0, y0, x1, midY, front);
+			g.fill(x0, midY, x1, y1, low);
+			if (y1 - y0 >= 4) g.fill(x0, y0, x1, y0 + 1, top);
 		}
 	}
 

@@ -24,7 +24,12 @@ import java.util.UUID;
 /** Info-Anzeige: Combo, CPS, Totems und Totem-Pops. Position, Größe und Hintergrund einstellbar. */
 public final class Hud {
 	private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
-	private static final ItemStack TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING);
+	/** Erst beim ersten Zeichnen erzeugen - beim Spielstart sind die Item-Daten noch nicht fertig. */
+	private static ItemStack totem;
+	private static ItemStack totem() {
+		if (totem == null) totem = new ItemStack(Items.TOTEM_OF_UNDYING);
+		return totem;
+	}
 	private static final Map<UUID, Integer> POPS = new HashMap<>();
 	private static final Map<UUID, String> NAMES = new HashMap<>();
 	private static Object lastLevel;
@@ -158,7 +163,7 @@ public final class Hud {
 			ry += rowH;
 		}
 		if (showTotems) {
-			g.renderItem(TOTEM, 4, ry - 3);
+			g.renderItem(totem(), 4, ry - 3);
 			int n = pv ? 4 : totems(mc);
 			Ui.right(g, font, "x" + n, bw - 6, ry + 1, n == 0 ? Theme.RED : Theme.accent());
 			ry += rowH;
@@ -197,7 +202,7 @@ public final class Hud {
 			case 3 -> { tx = ix - d - tw; ty = iy + 4; }
 			default -> { tx = ix + 8 - tw / 2; ty = iy + 16 + d; }
 		}
-		g.renderItem(TOTEM, ix, iy);
+		g.renderItem(totem(), ix, iy);
 		Ui.text(g, font, text, tx, ty, n == 0 ? Theme.RED : 0xFFFFFFFF);
 	}
 }

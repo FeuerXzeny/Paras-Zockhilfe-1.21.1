@@ -1,0 +1,27 @@
+PARAS ZOCKHILFE v1.1 - Minecraft 1.21.11
+=====================================
+
+NEU / GEAENDERT
+- Cosmetics: alle 14 Kopfteile neu als einfarbige Kaesten (keine Woll-/Block-Optik),
+  jede Seite eigene Helligkeit + sanfter Verlauf nach unten. Vorschau im Menue angepasst.
+- Boden-Items: 2D ist jetzt wirklich papierduenn. "Auf und ab schweben" AUS funktioniert.
+  Ursache: die alten Hooks suchten Minecraft-Funktionen mit veralteter Signatur und wurden
+  still uebersprungen. Neuer Hook haengt nur noch an ItemEntity.getSpin().
+  Vorschau im Boden-Items-Menue ist jetzt animiert (Drehen, Schweben, 2D).
+  Diagnose: nach ca. 200 gezeichneten Items steht im Log (latest.log) einmal
+  "[Paras Zockhilfe] Boden-Items: Hook aktiv." oder "...greift nicht".
+- Neues Modul "Inventare": Namen eingeben, Inventar speichern (inkl. Ruestung + Offhand),
+  Liste mit Anzeigen / Loeschen (x, zweimal klicken). Die gewaehlte Box erscheint neben
+  dem Inventar (E), mit < > zum Wechseln und x zum Ausblenden. Gleicher Name = ueberschreiben.
+- Einstellungen: 6 neue Hintergruende, 6 neue Akzentfarben, 3 neue Glas-Farbtoene,
+  Regenbogen-Akzent, Fenster-Rand (duenn/leuchtend/keiner), Partikel-Art
+  (Punkte, Sterne, Schnee, Blasen, Gluehwuermchen), Partikel-Menge, Hintergrund abdunkeln (Glas).
+  Standardwerte sind unveraendert - das Hauptmenue sieht aus wie vorher.
+- Hit Tweaks: 6 neue Effekte - Stern, Tornado, Doppelhelix, Wellenring, Quadrat, Bluete.
+- Absturz beim Start behoben ("Components not bound yet" in Hud): Totem-Icon wird jetzt
+  erst beim Zeichnen erzeugt.
+
+UNGETESTET (bitte im Spiel pruefen)
+- Alles oben wurde NICHT im echten Minecraft getestet. Der Code ist auf Tippfehler geprueft,
+  die Hut-Formen wurden als 3D-Bild vorab gerendert.
+- Hand-Items: unveraendert, weiterhin ungetestet.

@@ -51,41 +51,101 @@ public abstract class BaseScreen extends Screen {
 	protected static boolean glass() { return de.paras.zockhilfe.Config.get().menuStyle == 1; }
 
 	private void drawDots(GuiGraphics g) {
-		if (!de.paras.zockhilfe.Config.get().animatedBackground) return;
+		de.paras.zockhilfe.Config c = de.paras.zockhilfe.Config.get();
+		if (!c.animatedBackground) return;
 		long t = System.currentTimeMillis();
-		for (int i = 0; i < 46; i++) {
+		int count = Math.max(5, Math.min(160, c.particleAmount));
+		int style = c.particleStyle;
+		for (int i = 0; i < count; i++) {
 			double sx = (i * 7919L % 1000) / 1000.0;
 			double sy = (i * 104729L % 1000) / 1000.0;
-			double speed = 0.00001 + (i % 7) * 0.000004;
-			double yy = (sy - t * speed) % 1.0;
-			if (yy < 0) yy += 1.0;
-			double xx = sx + Math.sin(t * 0.0004 + i) * 0.01;
-			int s = 1 + (i % 3 == 0 ? 1 : 0);
+			int size = 1 + (i % 3 == 0 ? 1 : 0);
 			int a = 30 + (i % 5) * 12;
-			int x = (int) (xx * this.width), y = (int) (yy * this.height);
-			g.fill(x, y, x + s, y + s, Theme.accentA(a));
+			switch (style) {
+				case 1 -> { // Sterne: stehen still und funkeln
+					double tw = 0.5 + 0.5 * Math.sin(t * 0.002 + i * 1.7);
+					int x = (int) (sx * this.width), y = (int) (sy * this.height);
+					int al = (int) (25 + tw * 140);
+					g.fill(x, y, x + 1, y + 1, Theme.accentA(al));
+					if (i % 3 == 0 && tw > 0.6) {
+						int al2 = (int) (al * 0.55);
+						g.fill(x - 1, y, x, y + 1, Theme.accentA(al2));
+						g.fill(x + 1, y, x + 2, y + 1, Theme.accentA(al2));
+						g.fill(x, y - 1, x + 1, y, Theme.accentA(al2));
+						g.fill(x, y + 1, x + 1, y + 2, Theme.accentA(al2));
+					}
+				}
+				case 2 -> { // Schnee: fällt nach unten, weiß
+					double speed = 0.00003 + (i % 7) * 0.000008;
+					double yy = (sy + t * speed) % 1.0;
+					double xx = sx + Math.sin(t * 0.0009 + i) * 0.015;
+					int x = (int) (xx * this.width), y = (int) (yy * this.height);
+					g.fill(x, y, x + size, y + size, Ui.argb(0xFFFFFF, a + 40));
+				}
+				case 3 -> { // Blasen: steigen auf, hohle Kästchen
+					double speed = 0.00002 + (i % 5) * 0.000006;
+					double yy = (sy - t * speed) % 1.0;
+					if (yy < 0) yy += 1.0;
+					double xx = sx + Math.sin(t * 0.0006 + i) * 0.02;
+					int x = (int) (xx * this.width), y = (int) (yy * this.height);
+					int r = 2 + (i % 4);
+					int col = Theme.accentA(a + 20);
+					g.fill(x - r, y - r, x + r, y - r + 1, col);
+					g.fill(x - r, y + r - 1, x + r, y + r, col);
+					g.fill(x - r, y - r, x - r + 1, y + r, col);
+					g.fill(x + r - 1, y - r, x + r, y + r, col);
+				}
+				case 4 -> { // Glühwürmchen: schwirren herum und glühen
+					double xx = sx + Math.sin(t * 0.00031 + i * 2.1) * 0.04 + Math.sin(t * 0.0011 + i) * 0.01;
+					double yy = sy + Math.cos(t * 0.00027 + i * 1.3) * 0.04;
+					int x = (int) (xx * this.width), y = (int) (yy * this.height);
+					double glow = 0.4 + 0.6 * Math.max(0, Math.sin(t * 0.0025 + i * 0.9));
+					g.fill(x - 2, y - 2, x + 3, y + 3, Ui.argb(0xFDE68A, (int) (30 * glow)));
+					g.fill(x - 1, y - 1, x + 2, y + 2, Ui.argb(0xFDE68A, (int) (70 * glow)));
+					g.fill(x, y, x + 1, y + 1, Ui.argb(0xFFFBEB, (int) (220 * glow)));
+				}
+				default -> { // Punkte (wie bisher)
+					double speed = 0.00001 + (i % 7) * 0.000004;
+					double yy = (sy - t * speed) % 1.0;
+					if (yy < 0) yy += 1.0;
+					double xx = sx + Math.sin(t * 0.0004 + i) * 0.01;
+					int x = (int) (xx * this.width), y = (int) (yy * this.height);
+					g.fill(x, y, x + size, y + size, Theme.accentA(a));
+				}
+			}
 		}
 	}
 
 	protected void drawBackdrop(GuiGraphics g) {
 		if (glass()) {
-			g.fill(0, 0, this.width, this.height, 0x66000000);
+			int dim = Math.max(0, Math.min(90, de.paras.zockhilfe.Config.get().backdropDim));
+			g.fill(0, 0, this.width, this.height, Ui.argb(0x000000, dim * 255 / 100));
 		} else {
 			g.fillGradient(0, 0, this.width, this.height, Theme.top(), Theme.bottom());
 		}
 		drawDots(g);
 	}
 
+	/** Leuchtender Rand: zwei weiche Schichten außen herum. */
+	private void glow(GuiGraphics g, int rgb) {
+		Ui.round(g, px - 4, py - 4, pw + 8, ph + 8, Ui.argb(rgb, 18));
+		Ui.round(g, px - 3, py - 3, pw + 6, ph + 6, Ui.argb(rgb, 30));
+		Ui.round(g, px - 2, py - 2, pw + 4, ph + 4, Ui.argb(rgb, 55));
+	}
+
 	protected void drawPanel(GuiGraphics g) {
+		int border = de.paras.zockhilfe.Config.get().panelBorder;
 		if (glass()) {
 			int a = Math.min(255, de.paras.zockhilfe.Config.get().glassOpacity * 255 / 100);
 			int tint = Theme.glassRgb();
 			int dark = (((tint >> 16 & 255) / 6) << 16) | (((tint >> 8 & 255) / 6) << 8) | ((tint & 255) / 6);
-			Ui.round(g, px - 1, py - 1, pw + 2, ph + 2, Ui.argb(tint, 60));
+			if (border == 1) glow(g, Theme.accent() & 0xFFFFFF);
+			if (border != 2) Ui.round(g, px - 1, py - 1, pw + 2, ph + 2, border == 1 ? Theme.accentA(170) : Ui.argb(tint, 60));
 			Ui.round(g, px, py, pw, ph, Ui.argb(dark, Math.min(255, a * 4)));
 			return;
 		}
-		Ui.round(g, px - 1, py - 1, pw + 2, ph + 2, Theme.accentA(110));
+		if (border == 1) glow(g, Theme.accent() & 0xFFFFFF);
+		if (border != 2) Ui.round(g, px - 1, py - 1, pw + 2, ph + 2, border == 1 ? Theme.accent() : Theme.accentA(110));
 		Ui.round(g, px, py, pw, ph, Theme.panel());
 	}
 

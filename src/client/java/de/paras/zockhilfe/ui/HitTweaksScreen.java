@@ -10,7 +10,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 /** Hit Tweaks mit drei Reitern (Hits, Mace-Hits, Totem-Pops), je eigener Effekt, Farbe und Vorschau. */
 public class HitTweaksScreen extends BaseScreen {
 	private static final int[] PRESETS = {0x38BDF8, 0xA78BFA, 0xF472B6, 0xF87171, 0xFB923C, 0xFACC15, 0x4ADE80, 0x2DD4BF, 0xFFFFFF, 0x000000};
-	public static final String[] EFFECTS = {"Ring", "Doppelring", "Kuppel", "Spirale", "Säule", "Funken", "Puls"};
+	public static final String[] EFFECTS = {"Ring", "Doppelring", "Kuppel", "Spirale", "Säule", "Funken", "Puls",
+			"Stern", "Tornado", "Doppelhelix", "Wellenring", "Quadrat", "Blüte"};
 	private static final String[] TABS = {"Hits", "Mace-Hits", "Totem-Pops"};
 	private static int tab = 0;
 	private ControlList list;
@@ -155,6 +156,42 @@ public class HitTweaksScreen extends BaseScreen {
 					ring(g, cx, cy, maxR * ee, 0, (int) (255 * (p.opacity / 100.0) * (1 - tt)), dot, p, ms);
 				}
 			}
+			case 7 -> {
+				for (int k = 0; k < 16; k++) {
+					double a = Math.PI * 2 * k / 16 + t * 0.6;
+					double len = maxR * e * (k % 2 == 0 ? 1.0 : 0.6);
+					for (int j = 4; j < 40; j++) {
+						double f = j / 40.0;
+						int px = cx + (int) (Math.cos(a) * len * f), py = cy + (int) (Math.sin(a) * len * f * 0.38);
+						g.fill(px, py, px + dot, py + dot, Ui.argb(col(p, k / 16.0, ms), (int) (alpha * (1 - f * 0.7))));
+					}
+				}
+			}
+			case 8 -> {
+				for (int k = 0; k < 6; k++) {
+					double f = k / 5.0;
+					double rr = (0.25 + f * 0.9) * maxR * 0.5 * e;
+					int sway = (int) (Math.sin(t * 9 + k) * 4 * f);
+					ring(g, cx + sway, cy, rr, -f * h * 0.55 * e, (int) (alpha * (1 - f * 0.4)), dot, p, ms);
+				}
+			}
+			case 9 -> {
+				int hh = (int) (h * 0.62 * e);
+				for (int i = 0; i < 80; i++) {
+					double f = i / 80.0;
+					for (int s2 = 0; s2 < 2; s2++) {
+						double a = f * Math.PI * 4 + t * 8 + s2 * Math.PI;
+						int px = cx + (int) (Math.cos(a) * 16), py = cy - (int) (f * hh) + (int) (Math.sin(a) * 4);
+						g.fill(px, py, px + dot, py + dot, Ui.argb(col(p, f, ms), (int) (alpha * (1 - f * 0.6))));
+					}
+				}
+			}
+			case 10 -> pathPreview(g, cx, cy, a -> maxR * e * (1 + 0.12 * Math.sin(a * 7 + t * 10)), alpha, dot, p, ms);
+			case 11 -> {
+				double rot = t * 1.6;
+				pathPreview(g, cx, cy, a -> maxR * e * 0.85 / Math.max(Math.abs(Math.cos(a - rot)), Math.abs(Math.sin(a - rot))), alpha, dot, p, ms);
+			}
+			case 12 -> pathPreview(g, cx, cy, a -> maxR * e * (0.45 + 0.55 * Math.abs(Math.cos(a * 3 + t * 2))), alpha, dot, p, ms);
 			default -> ring(g, cx, cy, maxR * e, 0, alpha, dot, p, ms);
 		}
 		if (p.sparks && p.effect != 5) {
@@ -165,6 +202,18 @@ public class HitTweaksScreen extends BaseScreen {
 			}
 		}
 		if (!p.enabled) Ui.center(g, font, "aus", x + w / 2, y + 6, Theme.RED);
+	}
+
+	private void pathPreview(GuiGraphics g, int cx, int cy, java.util.function.DoubleUnaryOperator radius, int alpha, int dot, Config.HitProfile p, long ms) {
+		int n = 300;
+		for (int i = 0; i < n; i++) {
+			double a = Math.PI * 2 * i / n;
+			double r = radius.applyAsDouble(a);
+			if (r < 2) continue;
+			int x = cx + (int) (Math.cos(a) * r);
+			int y = cy + (int) (Math.sin(a) * r * 0.38);
+			g.fill(x, y, x + dot, y + dot, Ui.argb(col(p, (double) i / n, ms), alpha));
+		}
 	}
 
 	private void ring(GuiGraphics g, int cx, int cy, double r, double yOff, int alpha, int dot, Config.HitProfile p, long ms) {
