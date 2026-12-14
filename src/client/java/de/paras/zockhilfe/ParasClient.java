@@ -32,6 +32,7 @@ public class ParasClient implements ClientModInitializer {
 		RESET_POPS = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 				"key.paraszockhilfe.reset_pops", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
+		InvBox.register();
 		ClientTickEvents.START_CLIENT_TICK.register(DropGuard::startTick);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (OPEN.consumeClick()) {

@@ -137,7 +137,7 @@ public class InventoriesScreen extends BaseScreen {
 		int iy = vy + 10 + InvSnaps.height(PREVIEW_CELL) + 6;
 		Ui.text(g, font, "Im Inventar (E): Box ziehen", vx, iy, Theme.MUTED);
 		Ui.text(g, font, "= verschieben, < > wechseln,", vx, iy + 10, Theme.MUTED);
-		Ui.text(g, font, "x = ausblenden.", vx, iy + 20, Theme.MUTED);
+		Ui.text(g, font, "x = einklappen.", vx, iy + 20, Theme.MUTED);
 		boolean rh = Ui.inside(mx, my, vx, iy + 34, 160, 12);
 		Ui.text(g, font, "Box-Position zurücksetzen", vx, iy + 36, rh ? Theme.TEXT : Theme.accent());
 
@@ -182,7 +182,7 @@ public class InventoriesScreen extends BaseScreen {
 				}
 				confirmDelete = -1;
 				if (Ui.inside(mx, my, lx + w - 92, ry + 4, 62, 14)) {
-					c.invShown = c.invShown == i ? -1 : i;
+					if (c.invShown == i) { c.invLastShown = i; c.invShown = -1; } else c.invShown = i;
 					Config.save();
 				}
 				selected = i;

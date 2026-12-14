@@ -16,3 +16,9 @@ GEAENDERT
 UNGETESTET
 - Pets und verschiebbare Box wurden nicht im echten Minecraft getestet.
 - Beim Schleichen kann ein Schulter-Pet leicht neben der Schulter schweben.
+
+v1.2.1
+- Inventar-Box wurde im Inventar nicht angezeigt -> laeuft jetzt ueber die offiziellen
+  Fabric-Screen-Events (wird als Letztes gezeichnet, ueber allen anderen Mods).
+- Ausgeblendet (x) bleibt oben rechts ein kleiner Knopf "Inventare" -> Klick = Box wieder da.
+  (Nur wenn mindestens ein Inventar gespeichert ist.)

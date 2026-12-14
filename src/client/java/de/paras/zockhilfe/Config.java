@@ -165,6 +165,8 @@ public class Config {
 	/** Position der Box als Anteil des freien Platzes (0..1). -1 = Standard (oben rechts). */
 	public float invBoxX = -1f;
 	public float invBoxY = -1f;
+	/** Zuletzt angezeigte Box (zum Wiederöffnen über den Knopf "Inventare"). */
+	public int invLastShown = 0;
 
 	// ---------- Totem-Anzeige an der Hotbar ----------
 	public boolean totemSlot = false;
