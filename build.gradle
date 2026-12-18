@@ -3,14 +3,14 @@ plugins {
 }
 
 base {
-	archivesName = "paras-zockhilfe"
+	archivesName = "paras-styles"
 }
 
 loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"paraszockhilfe" {
+		"parasstyles" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
