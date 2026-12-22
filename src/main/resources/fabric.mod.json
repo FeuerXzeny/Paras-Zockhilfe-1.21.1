@@ -1,23 +1,23 @@
 {
 	"schemaVersion": 1,
-	"id": "parasstyles",
+	"id": "paraszockhilfe",
 	"version": "${version}",
-	"name": "Para Styles",
-	"description": "Texturen aus deinen Texture Packs einzeln auswaehlen und kombinieren. Oeffnen mit O.",
+	"name": "Paras Zockhilfe",
+	"description": "Hit-Tweaks (Shockwave) und Drop Guard in einem Menue. Oeffnen mit M.",
 	"authors": ["Para"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",
 	"entrypoints": {
-		"client": ["de.paras.styles.StylesClient"]
+		"client": ["de.paras.zockhilfe.ParasClient"]
 	},
 	"mixins": [
 		{
-			"config": "parasstyles.client.mixins.json",
+			"config": "paraszockhilfe.client.mixins.json",
 			"environment": "client"
 		}
 	],
 	"depends": {
-		"fabricloader": ">=0.18.4",
+		"fabricloader": ">=0.17.3",
 		"minecraft": "~1.21.11",
 		"java": ">=21",
 		"fabric-api": "*"
