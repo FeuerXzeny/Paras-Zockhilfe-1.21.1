@@ -11,7 +11,9 @@
 		"PlayerDisplayNameMixin",
 		"ArmorHideMixin",
 		"ItemEntityRenderStateMixin",
-		"ItemEntityRendererMixin"
+		"ItemEntityRendererMixin",
+		"RenderTypeInvoker",
+		"RenderPipelinesAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 0
