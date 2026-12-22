@@ -2,7 +2,10 @@ package de.paras.zockhilfe;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import de.paras.zockhilfe.ui.MainMenuScreen;
+import de.paras.zockhilfe.update.UpdateScreen;
+import de.paras.zockhilfe.update.Updater;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -13,6 +16,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import org.lwjgl.glfw.GLFW;
@@ -35,7 +39,13 @@ public class ParasClient implements ClientModInitializer {
 		InvBox.register();
 		InvSummary.register();
 		ClientTickEvents.START_CLIENT_TICK.register(DropGuard::startTick);
+		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> Updater.checkAsync(false));
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> Updater.installOnExit());
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (Updater.showPrompt && mc.screen instanceof TitleScreen title) {
+				Updater.showPrompt = false;
+				mc.setScreen(new UpdateScreen(title));
+			}
 			while (OPEN.consumeClick()) {
 				if (mc.screen == null && mc.player != null) mc.setScreen(new MainMenuScreen());
 			}

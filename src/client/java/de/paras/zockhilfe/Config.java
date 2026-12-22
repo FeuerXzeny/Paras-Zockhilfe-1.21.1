@@ -75,6 +75,8 @@ public class Config {
 	public int panelBorder = 0;
 	/** Abdunklung hinter dem Menü im Glas-Stil (Prozent). */
 	public int backdropDim = 40;
+	/** Updates: 0 = automatisch laden, 1 = fragen, 2 = aus. */
+	public int updateMode = 1;
 
 	// ---------- Drop Guard ----------
 	public boolean dropGuard = true;
