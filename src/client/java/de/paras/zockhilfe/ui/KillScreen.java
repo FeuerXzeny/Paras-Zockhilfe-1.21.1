@@ -1,15 +1,20 @@
 package de.paras.zockhilfe.ui;
 
 import de.paras.zockhilfe.Config;
+import de.paras.zockhilfe.KillPreviewTex;
+import de.paras.zockhilfe.KillShow;
 import de.paras.zockhilfe.Theme;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 /** Kill-Effekte mit Vorschau. */
 public class KillScreen extends BaseScreen {
 	private static final int[] PRESETS = {0xFACC15, 0x38BDF8, 0xA78BFA, 0xF472B6, 0xF87171, 0xFB923C, 0x4ADE80, 0xFFFFFF};
-	private static final String[] EFFECTS = {"Blitz", "K.O.-Schriftzug", "Seelen", "Feuerwerk", "Explosion", "Konfetti"};
+	private static final String[] EFFECTS = {"Blitz", "K.O.-Schriftzug", "Seelen", "Feuerwerk", "Explosion", "Konfetti",
+			KillShow.NAMES[0], KillShow.NAMES[1], KillShow.NAMES[2], KillShow.NAMES[3], KillShow.NAMES[4]};
 	private static final int[] CONFETTI = {0xF472B6, 0x38BDF8, 0x4ADE80, 0xFACC15, 0xFFFFFF, 0xFB923C};
 	private ControlList list;
 
@@ -21,13 +26,22 @@ public class KillScreen extends BaseScreen {
 	@Override
 	protected void init() {
 		layoutPanel();
+		buildList();
+	}
+
+	/** Die festen Effekte sehen immer gleich aus - dafür gibt es keine Farb- und Größen-Regler. */
+	private void buildList() {
 		Config.KillProfile p = Config.get().kill;
 		list = new ControlList(this.font);
 		list.add(ControlList.header("Kill-Effekt"))
 			.add(ControlList.toggle("Aktiv", () -> p.enabled, v -> p.enabled = v))
 			.add(ControlList.cycle("Gilt für", new String[]{"Alle", "Nur Spieler", "Nur Mobs", "Nur Monster"}, () -> p.filter, v -> p.filter = v))
-			.add(ControlList.cycle("Effekt", EFFECTS, () -> p.effect, v -> p.effect = v))
-			.add(ControlList.swatches("Farbe", PRESETS, () -> p.color, v -> p.color = v, false))
+			.add(ControlList.cycle("Effekt", EFFECTS, () -> p.effect, v -> { p.effect = v; buildList(); }));
+		if (KillShow.is(p.effect)) {
+			list.add(ControlList.info("Fester Effekt: Farben, Größe und"))
+				.add(ControlList.info("Dauer sind vorgegeben."));
+		} else {
+			list.add(ControlList.swatches("Farbe", PRESETS, () -> p.color, v -> p.color = v, false))
 			.add(ControlList.slider("Rot", 0, 255, 1, () -> (p.color >> 16) & 255,
 					v -> p.color = ((int) v << 16) | (p.color & 0x00FFFF), v -> String.valueOf((int) v)))
 			.add(ControlList.slider("Grün", 0, 255, 1, () -> (p.color >> 8) & 255,
@@ -36,8 +50,10 @@ public class KillScreen extends BaseScreen {
 					v -> p.color = (int) v | (p.color & 0xFFFF00), v -> String.valueOf((int) v)))
 			.add(ControlList.slider("Deckkraft", 10, 100, 5, () -> p.opacity, v -> p.opacity = (int) v, v -> (int) v + "%"))
 			.add(ControlList.slider("Dauer", 6, 60, 2, () -> p.duration, v -> p.duration = (int) v, v -> String.format("%.1f s", v / 20.0)))
-			.add(ControlList.slider("Größe", 0.5, 2.0, 0.1, () -> p.size, v -> p.size = (float) v, v -> String.format("%.1fx", v)))
-			.add(ControlList.info("Startet, wenn der zuletzt von dir getroffene Gegner stirbt."));
+			.add(ControlList.slider("Größe", 0.5, 2.0, 0.1, () -> p.size, v -> p.size = (float) v, v -> String.format("%.1fx", v)));
+		}
+		list.add(ControlList.info("Startet, wenn der zuletzt von dir"))
+			.add(ControlList.info("getroffene Gegner stirbt."));
 	}
 
 	@Override
@@ -59,6 +75,13 @@ public class KillScreen extends BaseScreen {
 	}
 
 	private void drawPreview(GuiGraphics g, int x, int y, int w, int h, Config.KillProfile p) {
+		if (KillShow.is(p.effect)) {
+			Identifier id = KillPreviewTex.get(p.effect, w, h);
+			if (id != null) g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0f, 0f, w, h, w, h);
+			else Ui.center(g, font, "Keine Vorschau", x + w / 2, y + h / 2 - 4, Theme.MUTED);
+			if (!p.enabled) Ui.center(g, font, "aus", x + w / 2, y + 6, Theme.RED);
+			return;
+		}
 		long ms = System.currentTimeMillis();
 		long dmsT = Math.max(6, p.duration) * 50L;
 		double t = Math.min(1.0, (ms % (dmsT + 900)) / (double) dmsT);

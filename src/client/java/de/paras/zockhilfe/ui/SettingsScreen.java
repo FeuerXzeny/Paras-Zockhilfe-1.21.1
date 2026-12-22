@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import de.paras.zockhilfe.Config;
 import de.paras.zockhilfe.ParasClient;
 import de.paras.zockhilfe.Theme;
+import de.paras.zockhilfe.update.UpdateScreen;
+import de.paras.zockhilfe.update.Updater;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
@@ -55,6 +57,12 @@ public class SettingsScreen extends BaseScreen {
 			.add(ControlList.button("", () -> capturing ? "Drücke eine Taste ... (ESC = abbrechen)"
 					: "Menü-Taste: " + ParasClient.OPEN.getTranslatedKeyMessage().getString() + "  (klicken zum Ändern)",
 					() -> capturing = true, false))
+			.add(ControlList.header("Updates"))
+			.add(ControlList.cycle("Neue Versionen", new String[]{"Automatisch", "Fragen", "Aus"}, () -> c.updateMode, v -> c.updateMode = v))
+			.add(ControlList.button("", () -> "Jetzt nach Updates suchen (du hast v" + Updater.current() + ")", () -> {
+				Updater.checkAsync(true);
+				Minecraft.getInstance().setScreen(new UpdateScreen(this));
+			}, false))
 			.add(ControlList.header("Daten"))
 			.add(ControlList.button("", () -> confirmReset ? "Wirklich alles zurücksetzen? Nochmal klicken" : "Alle Einstellungen zurücksetzen",
 					() -> {
@@ -70,7 +78,7 @@ public class SettingsScreen extends BaseScreen {
 						c.altBypass = d.altBypass; c.showBlockMessage = d.showBlockMessage;
 						Config.save(); confirmReset = false;
 					}, true))
-			.add(ControlList.info("Paras Zockhilfe v1.3 - Minecraft 1.21.11"));
+			.add(ControlList.info("Paras Zockhilfe v" + Updater.current() + " - Minecraft 1.21.11"));
 	}
 
 	@Override
