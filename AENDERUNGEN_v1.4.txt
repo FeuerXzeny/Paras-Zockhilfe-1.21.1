@@ -1,0 +1,18 @@
+Paras Zockhilfe v1.4.0 (Minecraft 1.21.11)
+==========================================
+
+NEU: 5 feste Kill-Effekte
+- Schwarzes Loch, Sonnenfinsternis, Gewitter, TNT, Supernova
+- Menü (M) -> Kill-Effekte -> "Effekt" anklicken, bis der gewünschte dran ist
+- Farben, Größe und Dauer sind bei diesen 5 fest vorgegeben
+- Rechts läuft die echte Vorschau
+- Die alten 6 Effekte bleiben wie sie waren, mit allen Reglern
+
+NEU: Auto-Updater
+- Menü (M) -> Einstellungen -> Updates
+- "Neue Versionen": Automatisch / Fragen / Aus (Standard: Fragen)
+- "Jetzt nach Updates suchen": sucht, lädt und setzt die neue Version beim Beenden von Minecraft ein
+- Geladen wird nur aus den öffentlichen Zockhilfe-Repos von FeuerXzeny
+
+Diese Version muss noch einmal von Hand in den mods-Ordner. Danach geht es im Spiel.
+Zum Veröffentlichen: version in gradle.properties erhöhen und hochladen, GitHub macht den Rest.

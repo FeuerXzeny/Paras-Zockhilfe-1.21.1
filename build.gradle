@@ -3,17 +3,28 @@ plugins {
 }
 
 base {
-	archivesName = "paras-styles"
+	archivesName = "paras-zockhilfe-1.21.11"
 }
 
 loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"parasstyles" {
+		"paraszockhilfe" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
+	}
+}
+
+// Im Repo liegen auch Dateien von Para Styles. Sie bleiben da, kommen aber nicht in die Zockhilfe-JAR.
+sourceSets {
+	client {
+		java { exclude 'de/paras/styles/**' }
+		resources { exclude 'parasstyles*' }
+	}
+	main {
+		resources { exclude 'assets/parasstyles/**' }
 	}
 }
 
